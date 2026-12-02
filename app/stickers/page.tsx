@@ -17,8 +17,8 @@ const stickers: { title: string; description: string; sticker: React.ReactNode }
   },
   {
     title: 'Video',
-    description: 'A looping clip of something I have been watching or working on lately.',
-    sticker: <VideoSticker ghost />,
+    description: 'A clip of something I have been watching or working on lately. Hover or tap to bring it into focus.',
+    sticker: <VideoSticker />,
   },
   {
     title: 'G Train',
@@ -72,20 +72,6 @@ const stickers: { title: string; description: string; sticker: React.ReactNode }
     title: 'Record Shops',
     description: 'My favourite spots to dig for vinyl, with hours and directions in hand.',
     sticker: <RecordShopSticker ghost />,
-  },
-  {
-    title: 'ANTI',
-    description: 'A nod to the record that has not left my turntable in years.',
-    sticker: (
-      <div className="p-2 w-[160px] flex items-center justify-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/anti.svg"
-          alt="Anti"
-          className="w-full h-auto pointer-events-none [filter:drop-shadow(0_10px_15px_rgba(0,0,0,0.15))]"
-        />
-      </div>
-    ),
   },
 ]
 
