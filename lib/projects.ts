@@ -69,7 +69,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'kiki',
-    title: 'IFTT Prototype Display',
+    title: 'IFTTT Prototype Display',
     description: 'Interactive prototype work for Kiki',
     tag: 'Product Design',
     card: { image: '/HTML_Prototype_Cover.svg' },
