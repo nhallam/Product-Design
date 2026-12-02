@@ -70,8 +70,8 @@ const stickers: { title: string; description: string; sticker: React.ReactNode }
   },
   {
     title: 'Record Shops',
-    description: 'My favourite spots to dig for vinyl, with hours and directions in hand.',
-    sticker: <RecordShopSticker ghost />,
+    description: 'My favourite spots to dig for vinyl. Tap the name for the next shop, or the neighbourhood for directions.',
+    sticker: <RecordShopSticker />,
   },
 ]
 
