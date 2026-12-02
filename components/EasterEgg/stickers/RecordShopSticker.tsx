@@ -96,8 +96,10 @@ export default function RecordShopSticker({ ghost = false }: { ghost?: boolean }
         width={50}
         height={50}
         draggable={false}
-        className="absolute pointer-events-none"
-        style={{ left: '43.78px', top: '18px' }}
+        className="absolute pointer-events-none animate-[spin_24s_linear_infinite] motion-reduce:animate-none"
+        // Spin about the record's own centre, which sits slightly off the
+        // artwork's bounding box centre; otherwise the disc wobbles.
+        style={{ left: '43.78px', top: '18px', transformOrigin: '25.32px 25.16px' }}
       />
 
       {/* The design's text zone: a three-line name fills it exactly; shorter names centre in it. */}
