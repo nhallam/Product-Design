@@ -60,15 +60,6 @@ const stickers = [
   },
   { id: 'kelloggs', w: 220, h: 80, rotation: -3, delay: 0.49, content: <KelloggsSticker /> },
   { id: 'records', w: 180, h: 250, rotation: -4, delay: 0.56, content: <RecordShopSticker /> },
-  {
-    id: 'anti', w: 160, h: 156, rotation: 3, delay: 0.63,
-    content: (
-      <div className="p-2 w-[160px] flex items-center justify-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/anti.svg" alt="Anti" draggable={false} className="w-full h-auto pointer-events-none [filter:drop-shadow(0_10px_15px_rgba(0,0,0,0.15))]" />
-      </div>
-    ),
-  },
 ]
 
 const GAP = 24
