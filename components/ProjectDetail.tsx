@@ -3,10 +3,38 @@ import { projectBySlug } from '@/lib/projects'
 import PrototypeFrame from '@/components/PrototypeFrame'
 import KikiMatches from '@/components/KikiMatches'
 
+const bodyClasses = `text-base leading-relaxed text-[var(--text)]
+            [&_p]:mb-5
+            [&_ul]:mb-5 [&_ul]:pl-5 [&_ul]:list-disc [&_ul_li]:mb-2
+            [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:mt-10 [&_h2]:mb-4
+            [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:opacity-60 [&_a]:transition-opacity
+            [&_figure]:my-8
+            [&_figure_img]:w-full [&_figure_img]:rounded-sm
+            [&_figure_video]:w-full [&_figure_video]:rounded-sm`
+
 export default function ProjectDetail({ slug }: { slug: string }) {
   const project = projectBySlug(slug)
   const title = project?.title ?? slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
   const media = project?.media
+
+  // A Vimeo hero sits directly under the opening paragraph, so split the body there.
+  const body = project?.body ?? ''
+  const cut = media?.vimeoId ? body.indexOf('</p>') : -1
+  const bodyLead = cut >= 0 ? body.slice(0, cut + 4) : body
+  const bodyRest = cut >= 0 ? body.slice(cut + 4) : ''
+
+  const vimeoHero = media?.vimeoId ? (
+    // The Tiller onboarding capture is ~1.65:1 (measured), so 16:9 pillarboxes
+    // it and 16:10 letterboxes it. The slight overscale hides any remainder.
+    <div className="my-8 relative w-full aspect-[1.65] overflow-hidden rounded-[10px] shadow-[0_4px_9px_-1px_rgb(0,0,0,0.10),0_2px_6px_-2px_rgb(0,0,0,0.10)]">
+      <iframe
+        src={`https://player.vimeo.com/video/${media.vimeoId}?autoplay=1&muted=1&loop=1&background=1`}
+        className="absolute inset-0 w-full h-full scale-[1.015]"
+        allow="autoplay; fullscreen"
+        style={{ border: 'none' }}
+      />
+    </div>
+  ) : null
 
   return (
     <div className="pb-20 px-6 max-w-4xl mx-auto w-full">
@@ -17,34 +45,13 @@ export default function ProjectDetail({ slug }: { slug: string }) {
         {title}
       </h1>
 
-      {project?.body && (
-        <div
-          className="text-base leading-relaxed text-[var(--text)]
-            [&_p]:mb-5
-            [&_ul]:mb-5 [&_ul]:pl-5 [&_ul]:list-disc [&_ul_li]:mb-2
-            [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:mt-10 [&_h2]:mb-4
-            [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:opacity-60 [&_a]:transition-opacity
-            [&_figure]:my-8
-            [&_figure_img]:w-full [&_figure_img]:rounded-sm
-            [&_figure_video]:w-full [&_figure_video]:rounded-sm"
-          dangerouslySetInnerHTML={{ __html: project.body }}
-        />
-      )}
+      {bodyLead && <div className={bodyClasses} dangerouslySetInnerHTML={{ __html: bodyLead }} />}
+
+      {vimeoHero}
+
+      {bodyRest.trim() && <div className={bodyClasses} dangerouslySetInnerHTML={{ __html: bodyRest }} />}
 
       {slug === 'kiki' && <KikiMatches />}
-
-      {media?.vimeoId && (
-        // The Tiller onboarding capture is ~1.65:1 (measured), so 16:9 pillarboxes
-        // it and 16:10 letterboxes it. The slight overscale hides any remainder.
-        <div className="mt-10 relative w-full aspect-[1.65] overflow-hidden rounded-[10px] shadow-[0_4px_9px_-1px_rgb(0,0,0,0.10),0_2px_6px_-2px_rgb(0,0,0,0.10)]">
-          <iframe
-            src={`https://player.vimeo.com/video/${media.vimeoId}?autoplay=1&muted=1&loop=1&background=1`}
-            className="absolute inset-0 w-full h-full scale-[1.015]"
-            allow="autoplay; fullscreen"
-            style={{ border: 'none' }}
-          />
-        </div>
-      )}
 
       {media?.video && (
         <div className="mt-10 w-full aspect-video overflow-hidden rounded-[10px] shadow-[0_4px_9px_-1px_rgb(0,0,0,0.10),0_2px_6px_-2px_rgb(0,0,0,0.10)]">
