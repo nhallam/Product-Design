@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { Sun, Moon, Star, ArrowUpRight } from 'react-feather'
 import { useHasGhosts, easterEggClearGhostsRef } from './EasterEgg/EasterEggLayer'
-import { stickersPaused } from '@/lib/flags'
+import { useStickersEnabled } from '@/lib/useStickersEnabled'
 
 interface MenuProps {
   open: boolean
@@ -29,6 +29,7 @@ export default function Menu({ open, onClose }: MenuProps) {
   // Dark is the site default; the effect below syncs with any stored choice.
   const [theme, setTheme] = useState<'light' | 'dark'>('dark')
   const hasGhosts = useHasGhosts()
+  const stickersEnabled = useStickersEnabled()
 
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : ''
@@ -205,7 +206,7 @@ export default function Menu({ open, onClose }: MenuProps) {
                 </div>
               )
             })
-            if (!stickersPaused) {
+            if (stickersEnabled) {
               const stickersIdx = i++
               items.push(
                 <div key="stickers" className="transition-[opacity,transform] duration-300 ease-out" style={footerStyle(stickersIdx)}>
