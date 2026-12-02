@@ -1,6 +1,25 @@
-export type Article = { title: string; date: string; body: string }
+export type Article = {
+  title: string
+  date: string
+  body: string
+  // Optional live component rendered after `body`; `bodyAfter` continues below it.
+  embed?: 'kiki-matches'
+  bodyAfter?: string
+}
 
 export const articles: Record<string, Article> = {
+  'software-should-grow': {
+    title: 'Software should grow in complexity with your ability',
+    date: 'Nov 2026',
+    body: `<p>Recently, I brought a small MIDI keyboard back from Australia with the intention of making some music in my spare time.</p><p>I spent 16 years of my life learning piano so I have a fairly good understanding of how to play music, but no real knowledge of how to record or make anything electronically.</p><p>One of the leading software products to do this is Ableton. These kinds of software products are called DAWs (Digital Audio Workstations).</p><p>Ableton is famously difficult to learn. It's complex because it is complex. There are…shitloads of things you can do. Which makes sense because the best people in the world use it and the rest use Logic Pro (Apple).</p><figure><img src="/Ableton.webp" alt="An Ableton Live session: four tracks, a device browser, and a rack of audio effects" /></figure><h2>Complex By Design</h2><p>If you've designed any kind of SaaS product before, or even just used one, you will be familiar with the learning curve that comes with these things.</p><p>And there is again good reason for this.</p><p>It's something like 80% of your customers will use 20% of the features in your product regularly.</p><p>And so of course the question then is, who are the other 80% of features for? And that answer is the power users.</p><p>In any given market there are a chunk of people who need a lot of features and functionality before they will consider giving you any money.</p><p>As a software creator you have a choice. Do you make two versions of your product, one simple one with fewer features and then one complex one, or do you throw everything in one product and give it to everyone?</p><p>More often than not creators choose the latter. It's arguably more difficult to design, but then you're also not dealing with two different products.</p><p>And that is kind of the story of SaaS products over the last few decades.</p><h2>Back to making music</h2><p>When I went to open Ableton last week, I had a thought that it might help me learn the basics if I built something similar from scratch.</p><p>So I did.</p><p>A few months or even weeks ago it would not have been possible. But with Claude, I was able to say "hey I have this MIDI controller and I want a web app that lets me lay down four tracks and select basic instruments". I worked on it for an hour and now I have what you can see <a href="https://music-make.vercel.app/" target="_blank" rel="noopener noreferrer">here</a>.</p><p>It's like a DAW for kids. A few tracks, some loops, record and export.</p><figure><img src="/Music_Make.webp" alt="Music Make: a simple four-track web DAW with loops, drums and a row of knobs" /></figure><h2>An Unlock</h2><p>In the process of making this project, it occurred to me that in this new world where development of functionality is cheap or free, you can make a case for software to be built and imagined differently.</p><p>In theory, software should grow in complexity with your ability.</p><p>At any given point, it should be just ahead of what you can do.</p><p>Now there are lots of caveats to this. Does that kind of approach kill happy accidents and exploration? Likely, and that isn't something I'd like to see vanish.</p><p>There is also a good argument that most software should really just go away entirely (I don't really want to learn how to do my bookkeeping and accounts).</p><p>But I'm thinking more here about creative tools or things we do for leisure or play.</p><p>After hearing me rant about this recently, my friend John said this sounded like progressive disclosure for software, maybe similar to the ideas of generative UI that people have discussed for years.</p><p>I find all of these ideas and conversations interesting because, at the end of the day, as product people we must ultimately be interested in meeting customers where they are at by giving them the right tool for the right job at the right time. And this kind of approach might indeed be something that makes us better able to do that job.</p>`,
+  },
+  'cause-and-effect-prototypes': {
+    title: 'Cause & Effect Prototypes',
+    date: 'Nov 2026',
+    embed: 'kiki-matches',
+    body: `<p>I had a project recently where I needed to share multiple iterations of a flow with a client.</p><p>The flow had two sides to it. On one side, people sending booking requests. On the other, the person who had listed their apartment and was receiving them.</p><p>A flow like this comes with a bunch of edge cases and versions. Different dates, different durations, one person booking or a couple.</p><p>It was also one of the first times I decided to make my deliverables HTML prototypes built with Claude. And somewhere along the way it occurred to me that it was possible to show both sides of the flow at once, mocked up on iPhones side by side. You click an action on one side and see the corresponding effect on the other. A sort of cause-and-effect prototype.</p><p>Here is an example of what that looks like.</p>`,
+    bodyAfter: `<p>This is a step change. Previously you'd be linking up multiple screens in Figma trying to give people a sense of what was happening. By shipping live code and working prototypes, you're sharing a much higher-fidelity version of the idea.</p><p>The side-by-side thing was a big unlock for us. It gave everyone a much clearer sense of what was happening, right from their browser.</p><p>It's just one example of the kind of thing we're able to unlock now. And a very useful display tool.</p><p>More on this project <a href="/projects/kiki">here</a>.</p>`,
+  },
   'personal-software': {
     title: 'Personal Software',
     date: 'Jul 2026',
@@ -84,6 +103,8 @@ export const articles: Record<string, Article> = {
 }
 
 export const articleList: Array<{ slug: string; title: string; date: string }> = [
+  { slug: 'software-should-grow', title: 'Software should grow in complexity with your ability', date: 'Nov 2026' },
+  { slug: 'cause-and-effect-prototypes', title: 'Cause & Effect Prototypes', date: 'Nov 2026' },
   { slug: 'personal-software', title: 'Personal Software', date: 'Jul 2026' },
   { slug: 'leaving-spotify', title: 'Leaving Spotify for Deezer', date: 'Jun 2026' },
   { slug: 'ai-product-experiments', title: 'AI Product Experiments', date: 'Jun 2026' },

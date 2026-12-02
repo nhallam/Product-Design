@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { Sun, Moon, Star, ArrowUpRight } from 'react-feather'
 import { useHasGhosts, easterEggClearGhostsRef } from './EasterEgg/EasterEggLayer'
+import { stickersPaused } from '@/lib/flags'
 
 interface MenuProps {
   open: boolean
@@ -25,7 +26,8 @@ const socialLinks = [
 
 export default function Menu({ open, onClose }: MenuProps) {
   const [copied, setCopied] = useState(false)
-  const [theme, setTheme] = useState<'light' | 'dark'>('light')
+  // Dark is the site default; the effect below syncs with any stored choice.
+  const [theme, setTheme] = useState<'light' | 'dark'>('dark')
   const hasGhosts = useHasGhosts()
 
   useEffect(() => {
@@ -42,7 +44,11 @@ export default function Menu({ open, onClose }: MenuProps) {
   function toggleTheme(e: React.MouseEvent) {
     e.stopPropagation()
     const next = theme === 'dark' ? 'light' : 'dark'
-    document.documentElement.dataset.theme = next
+    const root = document.documentElement
+    // Fade every themed element together (see html.theme-switching in globals.css)
+    root.classList.add('theme-switching')
+    window.setTimeout(() => root.classList.remove('theme-switching'), 500)
+    root.dataset.theme = next
     try { localStorage.setItem('theme', next) } catch {}
     setTheme(next)
   }
@@ -78,11 +84,11 @@ export default function Menu({ open, onClose }: MenuProps) {
     <div onClick={onClose} className={`fixed inset-0 z-50 bg-[var(--bg)]/75 backdrop-blur-[15px] flex flex-col transition-opacity duration-[150ms] ease-in ${
       open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
     }`}>
-      <div className="max-w-2xl mx-auto w-full px-6 pt-6 pb-4">
+      <div className="max-w-4xl mx-auto w-full px-6 pt-6 pb-4">
         <span className="text-base opacity-0 select-none">Nick Hallam</span>
       </div>
       {hasGhosts && (
-        <div className="max-w-2xl mx-auto w-full px-6 flex justify-end -mt-3">
+        <div className="max-w-4xl mx-auto w-full px-6 flex justify-end -mt-3">
           <div
             className="transition-[opacity,transform] duration-300 ease-out"
             style={{
@@ -101,7 +107,7 @@ export default function Menu({ open, onClose }: MenuProps) {
         </div>
       )}
 
-      <div className="max-w-2xl mx-auto w-full flex-1 flex flex-col px-6 pb-[28px]">
+      <div className="max-w-4xl mx-auto w-full flex-1 flex flex-col px-6 pb-[28px]">
         <div className="flex-1 flex items-center">
           <nav className="flex flex-col gap-1">
             {navLinks.map(({ href, label }, i) => (
@@ -199,18 +205,20 @@ export default function Menu({ open, onClose }: MenuProps) {
                 </div>
               )
             })
-            const stickersIdx = i++
-            items.push(
-              <div key="stickers" className="transition-[opacity,transform] duration-300 ease-out" style={footerStyle(stickersIdx)}>
-                <Link
-                  href="/stickers"
-                  onClick={() => { easterEggClearGhostsRef.current?.(); onClose() }}
-                  className="text-base text-[var(--muted)] hover:text-[var(--text-strong)] transition-colors"
-                >
-                  Stickers
-                </Link>
-              </div>
-            )
+            if (!stickersPaused) {
+              const stickersIdx = i++
+              items.push(
+                <div key="stickers" className="transition-[opacity,transform] duration-300 ease-out" style={footerStyle(stickersIdx)}>
+                  <Link
+                    href="/stickers"
+                    onClick={() => { easterEggClearGhostsRef.current?.(); onClose() }}
+                    className="text-base text-[var(--muted)] hover:text-[var(--text-strong)] transition-colors"
+                  >
+                    Stickers
+                  </Link>
+                </div>
+              )
+            }
             const emailIdx = i++
             items.push(
               <div key="email" className="transition-[opacity,transform] duration-300 ease-out" style={footerStyle(emailIdx)}>

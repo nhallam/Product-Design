@@ -1,19 +1,8 @@
 @import "tailwindcss";
 
+/* Dark is the default theme; light is opt-in via the menu toggle.
+   The light block comes second so it wins at equal specificity. */
 :root,
-[data-theme="light"] {
-  --bg: #f0f0f0;
-  --surface: #ffffff;
-  --text: #1C1C1C;
-  --text-strong: #242424;
-  --muted: #888888;
-  --hover: #555555;
-  --faint: #aaaaaa;
-  --muted2: #666666;
-  --border: #E0E0E0;
-  --surface-hover: #E8E8E8;
-}
-
 [data-theme="dark"] {
   --bg: #1C1C1C;
   --surface: #232323;
@@ -25,6 +14,19 @@
   --muted2: #9a9a9a;
   --border: #333333;
   --surface-hover: #2a2a2a;
+}
+
+[data-theme="light"] {
+  --bg: #f0f0f0;
+  --surface: #ffffff;
+  --text: #1C1C1C;
+  --text-strong: #242424;
+  --muted: #888888;
+  --hover: #555555;
+  --faint: #aaaaaa;
+  --muted2: #666666;
+  --border: #E0E0E0;
+  --surface-hover: #E8E8E8;
 }
 
 @font-face {
@@ -40,7 +42,37 @@ body {
   color: var(--text);
   font-family: 'Inter', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* While the theme toggle flips, everything reading the theme variables
+   cross-fades together. The class is added by the toggle for ~0.5s, so
+   hover transitions keep their own timing the rest of the time. transform
+   stays listed so the toggle knob still slides during the switch. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition-property: background-color, color, border-color, fill, stroke, transform;
+  transition-duration: 0.4s;
+  transition-timing-function: ease;
+}
+
+/* Full-bleed home hero on desktop: breaks out of the centered column,
+   left-aligned, fluidly sized with the viewport. Mobile keeps the
+   centered 2.75rem treatment from the utility classes. */
+@media (min-width: 768px) {
+  .home-hero {
+    position: relative;
+    width: 100vw;
+    /* it's a flex item — don't let the column shrink it back down */
+    flex: none;
+    left: 50%;
+    transform: translateX(-50%);
+    padding-inline: 24px;
+    text-align: center;
+    font-size: 58px;
+    line-height: 1.1;
+  }
 }
 
 ::view-transition-group(site-nav) {

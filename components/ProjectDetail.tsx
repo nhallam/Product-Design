@@ -1,5 +1,7 @@
 import Image from 'next/image'
 import { projectBySlug } from '@/lib/projects'
+import PrototypeFrame from '@/components/PrototypeFrame'
+import KikiMatches from '@/components/KikiMatches'
 
 export default function ProjectDetail({ slug }: { slug: string }) {
   const project = projectBySlug(slug)
@@ -7,7 +9,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
   const media = project?.media
 
   return (
-    <div className="pb-20 px-6 max-w-2xl mx-auto w-full">
+    <div className="pb-20 px-6 max-w-4xl mx-auto w-full">
       <h1
         className="text-[2.75rem] font-black leading-[1.1] mb-10"
         style={{ fontFamily: "'AmericanGroteskCondensed', Arial, sans-serif" }}
@@ -17,11 +19,11 @@ export default function ProjectDetail({ slug }: { slug: string }) {
 
       {project?.body && (
         <div
-          className="max-w-prose text-base leading-relaxed text-[var(--text)]
+          className="text-base leading-relaxed text-[var(--text)]
             [&_p]:mb-5
             [&_ul]:mb-5 [&_ul]:pl-5 [&_ul]:list-disc [&_ul_li]:mb-2
-            [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:opacity-60 [&_a]:transition-opacity
             [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:mt-10 [&_h2]:mb-4
+            [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:opacity-60 [&_a]:transition-opacity
             [&_figure]:my-8
             [&_figure_img]:w-full [&_figure_img]:rounded-sm
             [&_figure_video]:w-full [&_figure_video]:rounded-sm"
@@ -29,11 +31,15 @@ export default function ProjectDetail({ slug }: { slug: string }) {
         />
       )}
 
+      {slug === 'kiki' && <KikiMatches />}
+
       {media?.vimeoId && (
-        <div className="mt-10 relative w-full aspect-video overflow-hidden rounded-[10px] shadow-[0_4px_9px_-1px_rgb(0,0,0,0.10),0_2px_6px_-2px_rgb(0,0,0,0.10)]">
+        // The Tiller onboarding capture is ~1.65:1 (measured), so 16:9 pillarboxes
+        // it and 16:10 letterboxes it. The slight overscale hides any remainder.
+        <div className="mt-10 relative w-full aspect-[1.65] overflow-hidden rounded-[10px] shadow-[0_4px_9px_-1px_rgb(0,0,0,0.10),0_2px_6px_-2px_rgb(0,0,0,0.10)]">
           <iframe
             src={`https://player.vimeo.com/video/${media.vimeoId}?autoplay=1&muted=1&loop=1&background=1`}
-            className="absolute inset-0 w-full h-full"
+            className="absolute inset-0 w-full h-full scale-[1.015]"
             allow="autoplay; fullscreen"
             style={{ border: 'none' }}
           />
@@ -64,13 +70,7 @@ export default function ProjectDetail({ slug }: { slug: string }) {
           <p className="text-base text-[var(--muted)]">Interactive prototypes.</p>
           {project.prototypes.map(({ title, src, height }) => (
             <figure key={src}>
-              <iframe
-                src={src}
-                title={title}
-                loading="lazy"
-                className="w-full rounded-[10px] border border-[var(--border)] bg-white shadow-[0_4px_9px_-1px_rgb(0,0,0,0.10),0_2px_6px_-2px_rgb(0,0,0,0.10)]"
-                style={{ height: height ?? 900 }}
-              />
+              <PrototypeFrame src={src} title={title} initialHeight={height} />
               <figcaption className="text-sm text-[var(--muted)] mt-2">{title}</figcaption>
             </figure>
           ))}
