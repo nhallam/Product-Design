@@ -1,47 +1,68 @@
 name: Auto-merge on Vercel success
 
+# Merges any open PR into main once Vercel has passed on its head commit.
+#
+# Several triggers on purpose. Vercel often finishes before the PR is opened,
+# so the `status` event alone finds no PR to merge, and `pull_request` events
+# have been arriving minutes late (or not at all) for PRs opened through the
+# API. Every trigger runs the same sweep, so a missed event is caught by the
+# next one; the schedule is the backstop and workflow_dispatch runs it on demand.
 on:
   status:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, ready_for_review]
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
 
 permissions:
   contents: write
   pull-requests: write
 
+concurrency:
+  group: auto-merge
+  cancel-in-progress: false
+
 jobs:
   merge:
     runs-on: ubuntu-latest
+    # Skip the noisy status events: only a successful Vercel status can unblock a merge.
+    if: >-
+      github.event_name != 'status' ||
+      (github.event.state == 'success' && github.event.context == 'Vercel')
     steps:
-      - name: Merge open PR for this commit
+      - name: Merge every open PR whose head commit has passed Vercel
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ "${{ github.event_name }}" = "status" ]; then
-            # Ignore non-Vercel or non-success status events
-            if [ "${{ github.event.state }}" != "success" ] || [ "${{ github.event.context }}" != "Vercel" ]; then
-              echo "Not a Vercel success, skipping"
-              exit 0
-            fi
-            SHA="${{ github.event.sha }}"
-          else
-            # pull_request event — check if Vercel has already passed
-            SHA="${{ github.event.pull_request.head.sha }}"
-            STATUS=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/status" --jq '.state')
-            if [ "$STATUS" != "success" ]; then
-              echo "Vercel not yet passed (status: $STATUS), skipping"
-              exit 0
-            fi
+          set -euo pipefail
+
+          prs=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" \
+                --jq '.[] | select(.draft | not) | "\(.number) \(.head.sha)"')
+
+          if [ -z "$prs" ]; then
+            echo "No open PRs into main"
+            exit 0
           fi
 
-          PR=$(gh pr list \
-               --repo "$GITHUB_REPOSITORY" \
-               --state open \
-               --json number,headRefOid \
-               --jq ".[] | select(.headRefOid == \"$SHA\") | .number")
-          if [ -n "$PR" ]; then
-            echo "Merging PR #$PR"
-            gh pr merge "$PR" --merge --repo "$GITHUB_REPOSITORY"
-          else
-            echo "No open PR found for SHA $SHA"
-          fi
+          while read -r number sha; do
+            vercel=$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/status" \
+                     --jq '[.statuses[] | select(.context == "Vercel") | .state][0] // "missing"')
+            if [ "$vercel" != "success" ]; then
+              echo "PR #$number ($sha): Vercel is $vercel, leaving it"
+              continue
+            fi
+
+            echo "PR #$number ($sha): Vercel passed, merging"
+            # --match-head-commit makes the merge a no-op failure if the branch moved
+            # after we read its status, instead of merging an unbuilt commit.
+            if ! gh pr merge "$number" --merge --match-head-commit "$sha" --repo "$GITHUB_REPOSITORY"; then
+              state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number" --jq 'if .merged then "merged" else .state end')
+              if [ "$state" = "merged" ]; then
+                echo "PR #$number was already merged"
+              else
+                echo "::error::Could not merge PR #$number (state: $state)"
+                exit 1
+              fi
+            fi
+          done <<< "$prs"
