@@ -5,7 +5,7 @@ import { Volume2, VolumeX } from 'react-feather'
 
 // Horizontal block counts, coarsest first. The sticker rests on the first
 // level and steps through the rest as it sharpens into the playing video.
-const LEVELS = [20, 28, 40, 58, 84, 120]
+const LEVELS = [24, 34, 48, 70, 100, 144]
 const STEP_MS = 70
 
 export default function VideoSticker({ ghost = false }: { ghost?: boolean }) {
@@ -16,6 +16,8 @@ export default function VideoSticker({ ghost = false }: { ghost?: boolean }) {
   const lastPointer = useRef('mouse')
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(true)
+  // Set once the visitor presses the mute button, so later roll-overs stay quiet.
+  const silenced = useRef(false)
 
   // Paint the current video frame at `cols` blocks wide; CSS scales it up with
   // hard pixel edges. Until the video has actually played, paint the poster
@@ -52,7 +54,18 @@ export default function VideoSticker({ ghost = false }: { ghost?: boolean }) {
     const video = videoRef.current
     if (!video) return
     clearTimers()
-    video.play().catch(() => {})
+    // Roll-over plays with sound. Browsers refuse audible playback until the
+    // visitor has interacted with the page, so fall back to silent playback
+    // (the mute button then turns sound on with a click).
+    video.muted = silenced.current
+    video.play().then(
+      () => setMuted(silenced.current),
+      () => {
+        video.muted = true
+        setMuted(true)
+        video.play().catch(() => {})
+      },
+    )
     LEVELS.slice(1).forEach((cols, i) => {
       timers.current.push(window.setTimeout(() => draw(cols), i * STEP_MS))
     })
@@ -76,13 +89,14 @@ export default function VideoSticker({ ghost = false }: { ghost?: boolean }) {
     const v = videoRef.current
     if (!v) return
     const next = !muted
+    silenced.current = next
     v.muted = next
     setMuted(next)
   }
 
   return (
     <div
-      className="relative bg-[#1C1C1C] shadow-lg w-[220px] overflow-hidden"
+      className="relative bg-[#1C1C1C] shadow-lg w-[264px] overflow-hidden"
       style={{ borderRadius: '12px' }}
       onPointerEnter={(e) => { lastPointer.current = e.pointerType; if (e.pointerType === 'mouse') reveal() }}
       onPointerLeave={(e) => { if (e.pointerType === 'mouse') conceal() }}
@@ -98,7 +112,7 @@ export default function VideoSticker({ ghost = false }: { ghost?: boolean }) {
             src="/OG_Tip.mp4"
             poster="/OG_Tip_poster.jpg"
             preload="metadata"
-            muted
+            muted={muted}
             loop
             playsInline
             className="block w-full pointer-events-none"
