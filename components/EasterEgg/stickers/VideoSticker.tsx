@@ -5,7 +5,7 @@ import { Volume2, VolumeX } from 'react-feather'
 
 // Horizontal block counts, coarsest first. The sticker rests on the first
 // level and steps through the rest as it sharpens into the playing video.
-const LEVELS = [16, 24, 36, 54, 80, 120]
+const LEVELS = [20, 28, 40, 58, 84, 120]
 const STEP_MS = 70
 
 export default function VideoSticker({ ghost = false }: { ghost?: boolean }) {

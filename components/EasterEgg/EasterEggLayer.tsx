@@ -59,7 +59,7 @@ const stickers = [
     ),
   },
   { id: 'kelloggs', w: 220, h: 80, rotation: -3, delay: 0.49, content: <KelloggsSticker /> },
-  { id: 'records', w: 135, h: 181, rotation: -4, delay: 0.56, content: <RecordShopSticker /> },
+  { id: 'records', w: 155, h: 208, rotation: -4, delay: 0.56, content: <RecordShopSticker /> },
 ]
 
 const GAP = 24
