@@ -34,12 +34,12 @@ export default function ProjectDetail({ slug }: { slug: string }) {
       {slug === 'kiki' && <KikiMatches />}
 
       {media?.vimeoId && (
-        // 16:10, not 16:9 — the Tiller onboarding capture is a Mac-screen ratio
-        // and 16:9 pillarboxes it (bars show through the transparent player).
-        <div className="mt-10 relative w-full aspect-[16/10] overflow-hidden rounded-[10px] shadow-[0_4px_9px_-1px_rgb(0,0,0,0.10),0_2px_6px_-2px_rgb(0,0,0,0.10)]">
+        // The Tiller onboarding capture is ~1.65:1 (measured), so 16:9 pillarboxes
+        // it and 16:10 letterboxes it. The slight overscale hides any remainder.
+        <div className="mt-10 relative w-full aspect-[1.65] overflow-hidden rounded-[10px] shadow-[0_4px_9px_-1px_rgb(0,0,0,0.10),0_2px_6px_-2px_rgb(0,0,0,0.10)]">
           <iframe
             src={`https://player.vimeo.com/video/${media.vimeoId}?autoplay=1&muted=1&loop=1&background=1`}
-            className="absolute inset-0 w-full h-full"
+            className="absolute inset-0 w-full h-full scale-[1.015]"
             allow="autoplay; fullscreen"
             style={{ border: 'none' }}
           />
