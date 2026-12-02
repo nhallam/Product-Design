@@ -1,6 +1,6 @@
 'use client'
 
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 // The design sets this in Founders Grotesk Condensed (Semibold / Medium). The
 // site doesn't ship that face yet, so it falls back to the condensed grotesk
@@ -24,10 +24,15 @@ const STORES = [
 
 const subscribeNever = () => () => {}
 
-const NAME_SIZE = 25
-const NAME_LEADING = 20
+// The Figma card is 135 x 181; the sticker is drawn 15% larger. Every design
+// measurement below goes through px() so the proportions stay exact.
+const SCALE = 1.15
+const px = (n: number) => `${+(n * SCALE).toFixed(2)}px`
+
+const NAME_SIZE = 25 * SCALE
+const NAME_LEADING = 20 * SCALE
 const NAME_MAX_LINES = 3
-const MIN_NAME_SIZE = 12
+const MIN_NAME_SIZE = 12 * SCALE
 const INK = '#1C1C1C'
 
 export default function RecordShopSticker({ ghost = false }: { ghost?: boolean }) {
@@ -43,6 +48,15 @@ export default function RecordShopSticker({ ghost = false }: { ghost?: boolean }
 
   const nameRef = useRef<HTMLButtonElement>(null)
   const [nameSize, setNameSize] = useState(NAME_SIZE)
+
+  // The first fit can run before the condensed face has loaded, measuring a
+  // wider fallback and shrinking the name too far; fit again once fonts are in.
+  const [fontsLoaded, setFontsLoaded] = useState(false)
+  useEffect(() => {
+    let live = true
+    document.fonts.ready.then(() => { if (live) setFontsLoaded(true) })
+    return () => { live = false }
+  }, [])
 
   // The design fits a three-line name at 25/20. Shrink only when a name would
   // run past three lines or a single word is wider than the card (words never
@@ -61,7 +75,7 @@ export default function RecordShopSticker({ ghost = false }: { ghost?: boolean }
     apply()
     while (!fits() && s > MIN_NAME_SIZE) { s -= 0.5; apply() }
     setNameSize(s)
-  }, [index, ready])
+  }, [index, ready, fontsLoaded])
 
   const next = (e: React.MouseEvent) => { e.stopPropagation(); setIndex((i) => (i + 1) % STORES.length) }
 
@@ -72,13 +86,13 @@ export default function RecordShopSticker({ ghost = false }: { ghost?: boolean }
     lineHeight: `${(nameSize * NAME_LEADING) / NAME_SIZE}px`,
     color: INK,
     textAlign: 'center',
-    padding: '0 4px',
+    padding: `0 ${px(4)}`,
   }
   const hoodStyle: React.CSSProperties = {
     fontFamily: CONDENSED,
     fontWeight: 500,
-    fontSize: '13px',
-    lineHeight: '13px',
+    fontSize: px(13),
+    lineHeight: px(13),
     color: INK,
     textAlign: 'center',
     whiteSpace: 'nowrap',
@@ -86,26 +100,26 @@ export default function RecordShopSticker({ ghost = false }: { ghost?: boolean }
 
   return (
     <div
-      className="relative bg-white shadow-lg w-[135px] h-[181px] overflow-hidden"
-      style={{ borderRadius: '1.74px' }}
+      className="relative bg-white shadow-lg overflow-hidden"
+      style={{ width: px(135), height: px(181), borderRadius: px(1.74) }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/NYC_Record_Stores_Badge.svg"
         alt="NYC record stores"
-        width={50}
-        height={50}
+        width={50 * SCALE}
+        height={50 * SCALE}
         draggable={false}
         className="absolute pointer-events-none animate-[spin_24s_linear_infinite] motion-reduce:animate-none"
         // Spin about the record's own centre, which sits slightly off the
         // artwork's bounding box centre; otherwise the disc wobbles.
-        style={{ left: '43.78px', top: '18px', transformOrigin: '25.32px 25.16px' }}
+        style={{ left: px(43.78), top: px(18), transformOrigin: `${px(25.32)} ${px(25.16)}` }}
       />
 
       {/* The design's text zone: a three-line name fills it exactly; shorter names centre in it. */}
       <div
         className="absolute left-0 w-full flex flex-col items-center justify-center"
-        style={{ top: '72px', height: '76px', gap: '3px' }}
+        style={{ top: px(72), height: px(76), gap: px(3) }}
       >
         {ghost ? (
           <>
