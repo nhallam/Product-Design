@@ -131,6 +131,11 @@ export default function Deck({ slides }: { slides: Slide[] }) {
       }
       // Typing in a prototype's text field: leave every other key alone.
       if (isTyping(e.target)) return
+      // A prototype can claim the arrow keys for itself (the coin game steers
+      // with them) by setting data-keys-in-use on its document.
+      const target = e.target as Node | null
+      const doc = target?.ownerDocument ?? (target as Document | null)
+      if (doc?.documentElement?.hasAttribute('data-keys-in-use') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return
 
       if (gridOpen) {
         if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { setGridSel((s) => Math.min(count - 1, s + 1)); return done() }

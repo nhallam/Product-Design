@@ -20,10 +20,12 @@ const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n
 export default function PrototypeSlide({ src, title, fit, active, onKey }: PrototypeSlideProps) {
   const ref = useRef<HTMLIFrameElement>(null)
   const touched = useRef(false)
+  const scrolls = useRef(false)
+  const lastZoom = useRef(1)
 
   // Scale a small prototype up to suit the screen and centre it. Pages taller
   // than the screen keep a readable size and scroll instead.
-  const layout = useCallback(() => {
+  const layout = useCallback((grew = false) => {
     const iframe = ref.current
     const doc = iframe?.contentDocument
     const win = iframe?.contentWindow
@@ -55,11 +57,16 @@ export default function PrototypeSlide({ src, title, fit, active, onKey }: Proto
     const widthFit = (0.9 * viewW) / contentW
     const pageFit = Math.min(widthFit, (0.94 * viewH) / contentH)
     const tall = pageFit < 0.85
-    const zoom = tall
-      ? clamp(widthFit, 1, 1.25)
-      : pageFit > 1
-        ? clamp(Math.min(widthFit, (0.76 * viewH) / contentH), 1, 1.8)
-        : pageFit
+    scrolls.current = tall
+    const zoom = grew
+      ? // Grown mid-use: keep the current size if it still fits, else shrink just enough.
+        clamp(Math.min(lastZoom.current, pageFit), 0.85, 1.8)
+      : tall
+        ? clamp(widthFit, 1, 1.25)
+        : pageFit > 1
+          ? clamp(Math.min(widthFit, (0.76 * viewH) / contentH), 1, 1.8)
+          : pageFit
+    lastZoom.current = zoom
     const headroom = 56 / zoom
     root.style.zoom = String(zoom)
     doc.body.style.marginTop = `${tall ? headroom : Math.max(0, (viewH / zoom - contentH) / 2 - top)}px`
@@ -84,6 +91,16 @@ export default function PrototypeSlide({ src, title, fit, active, onKey }: Proto
 
     if (fit === 'center') {
       layout()
+      // If using the prototype makes it grow past the screen (a panel opening,
+      // say), fit it again so nothing is cut off. Pages that already scroll
+      // are left alone.
+      const win = iframe.contentWindow as (Window & typeof globalThis) | null
+      if (win) {
+        new win.ResizeObserver(() => {
+          const root = doc.documentElement
+          if (!scrolls.current && root.scrollHeight > root.clientHeight + 1) layout(true)
+        }).observe(doc.body)
+      }
       // The prototype's own fonts can settle after load and shift its size;
       // re-fit a couple of times, but never once it has been interacted with.
       for (const delay of [250, 900]) {
