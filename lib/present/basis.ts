@@ -33,29 +33,6 @@ export const slides: Slide[] = [
     bullets: ['Placeholder: first thing', 'Placeholder: second thing', 'Placeholder: third thing'],
   },
 
-  // ── Tiller (placeholders) ────────────────────────────────────────────────
-  { section: 'Tiller', type: 'section' },
-  { section: 'Tiller', type: 'title', heading: 'Tiller', subheading: 'Placeholder: one line on what it was' },
-  { section: 'Tiller', type: 'text', heading: 'The problem', body: 'Placeholder: who it was for and what was broken.' },
-  { section: 'Tiller', type: 'text', heading: 'The idea', body: 'Placeholder: the button for time tracking.' },
-  {
-    section: 'Tiller',
-    type: 'text',
-    heading: 'What we made',
-    bullets: ['Placeholder: hardware', 'Placeholder: software', 'Placeholder: onboarding'],
-  },
-  {
-    section: 'Tiller',
-    type: 'numbers',
-    heading: 'Placeholder: the result',
-    figures: [
-      { value: '00', label: 'placeholder label', source: 'Placeholder source' },
-      { value: '00', label: 'placeholder label', source: 'Placeholder source' },
-      { value: '00', label: 'placeholder label' },
-    ],
-  },
-  { section: 'Tiller', type: 'text', heading: 'What I learned', body: 'Placeholder: the takeaway.' },
-
   // ── Gumroad ──────────────────────────────────────────────────────────────
   {
     section: 'Gumroad',
