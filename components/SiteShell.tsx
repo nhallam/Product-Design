@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { usePathname } from 'next/navigation'
 import Nav from './Nav'
 import Menu from './Menu'
 import Footer from './Footer'
@@ -10,6 +11,10 @@ import { useStickersEnabled } from '@/lib/useStickersEnabled'
 export default function SiteShell({ children, lastUpdated }: { children: React.ReactNode; lastUpdated: string }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const stickersEnabled = useStickersEnabled()
+
+  // Presentation decks take over the whole viewport: no nav, footer or stickers.
+  const pathname = usePathname()
+  if (pathname?.startsWith('/present')) return <>{children}</>
 
   return (
     <>
