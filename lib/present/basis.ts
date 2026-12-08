@@ -24,15 +24,6 @@ export type Slide = { section: string } & (
 )
 
 export const slides: Slide[] = [
-  // ── Intro ────────────────────────────────────────────────────────────────
-  { section: 'Intro', type: 'title', heading: 'Nick Hallam', subheading: 'Product designer and founder' },
-  {
-    section: 'Intro',
-    type: 'text',
-    heading: "What I'll show today",
-    bullets: ['Placeholder: first thing', 'Placeholder: second thing', 'Placeholder: third thing'],
-  },
-
   // ── Gumroad ──────────────────────────────────────────────────────────────
   {
     section: 'Gumroad',
@@ -71,18 +62,4 @@ export const slides: Slide[] = [
     ],
   },
   { section: 'Gumroad', type: 'text', heading: 'In hindsight', body: 'Placeholder: what I would do differently.' },
-
-  // ── AI experiments (placeholders) ────────────────────────────────────────
-  { section: 'AI experiments', type: 'section' },
-  {
-    section: 'AI experiments',
-    type: 'text',
-    heading: 'Placeholder: why I build these',
-    body: 'Placeholder: small tools for my own problems, shipped in code.',
-  },
-  { section: 'AI experiments', type: 'prototype', title: 'Side-by-side prototype', src: '/kiki/matches.html', fit: 'fill' },
-  { section: 'AI experiments', type: 'video', title: 'Splity', src: '/Splity.mp4' },
-
-  // ── End ──────────────────────────────────────────────────────────────────
-  { section: 'End', type: 'title', heading: 'Thank you', subheading: 'Questions' },
 ]
