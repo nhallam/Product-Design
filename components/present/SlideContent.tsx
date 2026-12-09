@@ -80,16 +80,13 @@ export default function SlideContent({ slide, active, videoUrl }: { slide: Slide
 
     case 'text':
       return (
-        <div className="flex h-full w-full flex-col justify-center px-[10vw]">
+        <div className="flex h-full w-full flex-col items-center justify-center px-[10vw] text-center">
           <h1 className="deck-display deck-heading">{slide.heading}</h1>
           {slide.body && <p className="deck-body mt-[5vh] max-w-[25em] text-[var(--text)]">{slide.body}</p>}
           {slide.bullets && slide.bullets.length > 0 && (
             <ul className="deck-body mt-[5vh] max-w-[25em] space-y-[1.6vh]">
               {slide.bullets.map((bullet) => (
-                <li key={bullet} className="flex gap-[0.7em]">
-                  <span aria-hidden className="text-[var(--faint)]">–</span>
-                  <span>{bullet}</span>
-                </li>
+                <li key={bullet}>{bullet}</li>
               ))}
             </ul>
           )}
@@ -98,9 +95,9 @@ export default function SlideContent({ slide, active, videoUrl }: { slide: Slide
 
     case 'numbers':
       return (
-        <div className="flex h-full w-full flex-col justify-center px-[10vw]">
+        <div className="flex h-full w-full flex-col items-center justify-center px-[10vw] text-center">
           <h1 className="deck-display deck-heading">{slide.heading}</h1>
-          <div className="mt-[8vh] grid gap-x-[5vw] gap-y-[5vh]" style={{ gridTemplateColumns: `repeat(${Math.min(4, slide.figures.length)}, minmax(0, 1fr))` }}>
+          <div className="mt-[8vh] grid w-full gap-x-[5vw] gap-y-[5vh]" style={{ gridTemplateColumns: `repeat(${Math.min(4, slide.figures.length)}, minmax(0, 1fr))` }}>
             {slide.figures.map((figure) => (
               <div key={figure.value + figure.label} className="min-w-0">
                 <div className="deck-display deck-figure">{figure.value}</div>
