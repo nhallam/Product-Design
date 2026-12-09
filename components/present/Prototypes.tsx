@@ -90,7 +90,12 @@ export default function Prototypes({ prototypes }: { prototypes: Prototype[] }) 
   return (
     <div className="deck fixed inset-0 z-50 flex overflow-hidden">
       <nav aria-label="Prototypes" className="deck-tabs flex shrink-0 flex-col gap-[0.4vh] overflow-y-auto border-r border-[var(--border)] px-[0.8vw] py-[2.4vh]">
-        {prototypes.map((p, i) => (
+        {prototypes.map((p, i) => [
+          (i === 0 || prototypes[i - 1].group !== p.group) && (
+            <div key={`group-${i}`} className={`deck-group px-[0.9vw] uppercase tracking-[0.08em] text-[var(--muted)] ${i === 0 ? '' : 'mt-[2.6vh]'}`}>
+              {p.group}
+            </div>
+          ),
           <button
             key={p.src}
             type="button"
@@ -102,8 +107,8 @@ export default function Prototypes({ prototypes }: { prototypes: Prototype[] }) 
           >
             <span className="w-[1.5em] shrink-0 tabular-nums opacity-50">{i + 1}</span>
             {p.label}
-          </button>
-        ))}
+          </button>,
+        ])}
       </nav>
       <div className="relative min-h-0 flex-1">
         <PrototypeSlide

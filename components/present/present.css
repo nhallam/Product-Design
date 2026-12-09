@@ -18,3 +18,4 @@
 /* Tab list down the left: sized to be read and clicked from the lectern. */
 .deck-tabs { scrollbar-width: none; }
 .deck-tab  { font-size: clamp(14px, 1.1vw, 22px); line-height: 1; padding-block: clamp(11px, 1.5vh, 18px); }
+.deck-group { font-size: clamp(11px, 0.8vw, 16px); line-height: 1; padding-block: clamp(8px, 1vh, 12px); opacity: 0.75; }
