@@ -1,13 +1,13 @@
 import type { Metadata } from 'next'
-import Deck from '@/components/present/Deck'
-import { slides } from '@/lib/present/basis'
+import Prototypes from '@/components/present/Prototypes'
+import { prototypes } from '@/lib/present/basis'
 
 // Unlisted: not in the nav or the sitemap, and marked noindex.
 export const metadata: Metadata = {
-  title: 'Presentation',
+  title: 'Prototypes',
   robots: { index: false, follow: false },
 }
 
 export default function PresentBasisPage() {
-  return <Deck slides={slides} />
+  return <Prototypes prototypes={prototypes} />
 }

@@ -5,24 +5,21 @@ import { useCallback, useEffect, useRef } from 'react'
 interface PrototypeSlideProps {
   src: string
   title: string
-  // Caption bar: the bet in large type, with a one-line description beside it.
-  bet?: string
-  line?: string
   // A selector clicked once when the prototype loads, to open on a later state.
   startClick?: string
   fit: 'center' | 'fill'
   active: boolean
-  // The deck's key handler, run for key presses that happen inside the prototype.
+  // The page's key handler, run for key presses that happen inside the prototype.
   onKey: (e: KeyboardEvent) => void
 }
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 
-// A prototype page from /public, embedded live under a caption bar. Like
+// A prototype page from /public, embedded live under the tab bar. Like
 // PrototypeFrame it relies on the page being same-origin: it reaches into the
-// document to lay it out for a big screen and to listen for the deck's keys,
+// document to lay it out for a big screen and to listen for the page's keys,
 // so navigation keeps working after a click has moved focus into the frame.
-export default function PrototypeSlide({ src, title, bet, line, startClick, fit, active, onKey }: PrototypeSlideProps) {
+export default function PrototypeSlide({ src, title, startClick, fit, active, onKey }: PrototypeSlideProps) {
   const ref = useRef<HTMLIFrameElement>(null)
   const touched = useRef(false)
   const scrolls = useRef(false)
@@ -146,16 +143,6 @@ export default function PrototypeSlide({ src, title, bet, line, startClick, fit,
 
   return (
     <div className="absolute inset-0 flex flex-col">
-      {/* The caption has its own row, so it never covers or shifts the prototype. */}
-      <div className="deck-caption flex shrink-0 items-center px-[3vw]">
-        {/* One row on a shared baseline. Only the description may wrap, so the
-            bet and the prototype's name always keep their places. */}
-        <div className="flex w-full items-baseline gap-x-[2vw]">
-          <h1 className="deck-display deck-bet shrink-0">{bet ?? title}</h1>
-          {line && <p className="deck-line min-w-0 text-[var(--muted2)]">{line}</p>}
-          {bet && <span className="deck-chrome ml-auto shrink-0 whitespace-nowrap pl-[1vw] text-[var(--muted)]">{title}</span>}
-        </div>
-      </div>
       <iframe
         ref={ref}
         src={src}
