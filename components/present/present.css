@@ -15,6 +15,6 @@
   color: var(--text);
 }
 
-/* Tab bar: sized to be read and clicked from the lectern, on any screen. */
-.deck-tabs { height: clamp(48px, 6vh, 72px); scrollbar-width: none; }
-.deck-tab  { font-size: clamp(14px, 1.1vw, 22px); line-height: 1; }
+/* Tab list down the left: sized to be read and clicked from the lectern. */
+.deck-tabs { scrollbar-width: none; }
+.deck-tab  { font-size: clamp(14px, 1.1vw, 22px); line-height: 1; padding-block: clamp(11px, 1.5vh, 18px); }
