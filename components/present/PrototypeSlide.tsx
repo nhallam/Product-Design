@@ -62,11 +62,11 @@ export default function PrototypeSlide({ src, title, startClick, fit, active, on
     scrolls.current = tall
     const zoom = grew
       ? // Grown mid-use: keep the current size if it still fits, else shrink just enough.
-        clamp(Math.min(lastZoom.current, pageFit), 0.85, 1.8)
+        clamp(Math.min(lastZoom.current, pageFit), 0.85, 1.3)
       : tall
         ? clamp(widthFit, 1, 1.25)
         : pageFit > 1
-          ? clamp(Math.min(widthFit, (0.84 * viewH) / contentH), 1, 1.8)
+          ? clamp(Math.min(widthFit, (0.84 * viewH) / contentH), 1, 1.3)
           : pageFit
     lastZoom.current = zoom
     const headroom = 24 / zoom
