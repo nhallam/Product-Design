@@ -6,55 +6,161 @@
 //
 //   title      { heading, subheading? }
 //   text       { heading, body?, bullets? }
-//   prototype  { title, src, fit? }            src is a page in /public, embedded live.
-//                                              fit: 'center' (default) scales a small
-//                                              prototype up and centres it; 'fill' leaves
-//                                              a prototype that lays out its own full page.
-//   video      { title, src }                  src is a video in /public
+//   prototype  { title, src, bet?, line?, startClick?, fit? }
+//                src         a page in /public, embedded live
+//                bet, line   the caption bar above it: the bet in large type, one line beside it
+//                startClick  a CSS selector clicked once on arrival, to open on a later state
+//                fit         'center' (default) scales a small prototype up and centres it;
+//                            'fill' leaves a prototype that lays out its own full page
+//   video      { title, src, sub?, startTime? }   startTime is in seconds
 //   numbers    { heading, figures: [{ value, label, source? }] }   two to four figures
 //   section    { heading? }                    a divider; shows the section name by default
+//
+// Any slide can also take:
+//
+//   scale      its position on the pressure scale along the bottom, from 1 (most
+//              pressure) to 6 (least). The scale only shows on slides that have one.
+//   scaleFrom  start the marker here and slide it to `scale` once the slide appears.
+//   extra      true keeps the slide out of the arrow-key flow; it is reached from the
+//              grid (G) or its own link. Put extras last, in their own section.
 
-export type Slide = { section: string } & (
+export type Slide = { section: string; scale?: number; scaleFrom?: number; extra?: boolean } & (
   | { type: 'title'; heading: string; subheading?: string }
   | { type: 'text'; heading: string; body?: string; bullets?: string[] }
-  | { type: 'prototype'; title: string; src: string; fit?: 'center' | 'fill' }
-  | { type: 'video'; title: string; src: string }
+  | {
+      type: 'prototype'
+      title: string
+      src: string
+      bet?: string
+      line?: string
+      startClick?: string
+      fit?: 'center' | 'fill'
+    }
+  | { type: 'video'; title: string; src: string; sub?: string; startTime?: number }
   | { type: 'numbers'; heading: string; figures: { value: string; label: string; source?: string }[] }
   | { type: 'section'; heading?: string }
 )
 
 export const slides: Slide[] = [
   // ── Gumroad ──────────────────────────────────────────────────────────────
-  { section: 'Gumroad', type: 'title', heading: 'Tipping on Gumroad' },
+  {
+    section: 'Gumroad',
+    type: 'title',
+    heading: 'Tipping on Gumroad',
+    subheading: 'How hard should a checkout push you to tip?',
+  },
   {
     section: 'Gumroad',
     type: 'text',
     heading: 'The brief',
-    body: 'Set by the founder as a brief for new designers. Would US buyers tip online? Would everyone else understand it? How closely should it copy the cafe?',
+    body: 'Set by the founder for new designers: bring cafe tipping to online checkout. The UI is the easy part. The real decision is how much pressure to apply, and when.',
   },
-  { section: 'Gumroad', type: 'prototype', title: 'Leave a tip', src: '/gumroad-prototypes/tip.html' },
-  { section: 'Gumroad', type: 'prototype', title: 'Checkout tipping', src: '/gumroad-prototypes/checkout.html' },
-  { section: 'Gumroad', type: 'prototype', title: 'Tip upsell', src: '/gumroad-prototypes/upsell.html' },
-  { section: 'Gumroad', type: 'prototype', title: 'Thank-you moment', src: '/gumroad-prototypes/thankyou.html' },
-  { section: 'Gumroad', type: 'prototype', title: 'Back the creator', src: '/gumroad-prototypes/backcreator.html' },
-  { section: 'Gumroad', type: 'prototype', title: 'Fair-price slider', src: '/gumroad-prototypes/slider.html' },
-  { section: 'Gumroad', type: 'prototype', title: 'The complete checkout', src: '/gumroad-prototypes/final.html' },
-  { section: 'Gumroad', type: 'video', title: 'What shipped', src: '/Gumroad_Tipping1.mp4' },
+
+  // The prototypes: competing bets, from most pressure to least.
+  {
+    section: 'Gumroad',
+    type: 'prototype',
+    title: 'Leave a tip',
+    src: '/gumroad-prototypes/tip.html',
+    bet: 'Tipping is a habit',
+    line: 'A cafe terminal moment: preselected, with social proof.',
+    scale: 1,
+  },
+  {
+    section: 'Gumroad',
+    type: 'prototype',
+    title: 'Fair-price slider',
+    src: '/gumroad-prototypes/slider.html',
+    bet: 'Tipping is pricing',
+    line: 'Anchor above the base price and let the buyer slide.',
+    scale: 2,
+  },
+  {
+    section: 'Gumroad',
+    type: 'prototype',
+    title: 'Checkout tipping',
+    src: '/gumroad-prototypes/checkout.html',
+    bet: 'Tipping is a choice of games',
+    line: 'Inline and skippable: percentage, custom, round up, or fun.',
+    scale: 3,
+  },
+  {
+    section: 'Gumroad',
+    type: 'prototype',
+    title: 'Tip upsell',
+    src: '/gumroad-prototypes/upsell.html',
+    bet: 'Tipping is an add-on',
+    line: 'Offered alongside the purchase, not in its way.',
+    // Pressing Pay is what reveals the tip panel; open with it already showing.
+    startClick: '#go-tip',
+    scale: 4,
+  },
+  {
+    section: 'Gumroad',
+    type: 'prototype',
+    title: 'Back the creator',
+    src: '/gumroad-prototypes/backcreator.html',
+    bet: 'Tipping is patronage',
+    line: 'Support the person and their goal, not the product.',
+    scale: 5,
+  },
+  {
+    section: 'Gumroad',
+    type: 'prototype',
+    title: 'Thank-you moment',
+    src: '/gumroad-prototypes/thankyou.html',
+    bet: 'Tipping is gratitude',
+    line: 'Ask after the value is delivered. Easy to decline.',
+    scale: 6,
+  },
+
+  {
+    section: 'Gumroad',
+    type: 'video',
+    title: 'What shipped',
+    sub: 'Presets above the Pay button, 20% preselected.',
+    src: '/Gumroad_Tipping1.mp4',
+    // The recording opens on the Gumroad homepage; the tip section arrives at 19s.
+    startTime: 19,
+    scale: 1,
+  },
   {
     section: 'Gumroad',
     type: 'text',
-    heading: 'What happened next',
-    body: 'Launched days after a creator poll. Creators pushed back on a preselected tip. The default changed to no tip: a smaller lift in exchange for trust.',
+    heading: 'My part',
+    body: 'PLACEHOLDER: which prototypes and code were mine.',
   },
   {
     section: 'Gumroad',
     type: 'numbers',
-    heading: 'The result',
+    heading: 'At launch',
     figures: [
       { value: '~4%', label: 'more creator earnings at launch', source: 'Gumroad, Aug 2024' },
       { value: 'Mostly US', label: 'where tippers were', source: 'Gumroad, Aug 2024' },
       { value: 'Still live', label: 'in Gumroad checkout today' },
     ],
   },
-  { section: 'Gumroad', type: 'text', heading: 'In hindsight', body: 'Placeholder: what I would do differently.' },
+  {
+    section: 'Gumroad',
+    type: 'text',
+    heading: 'Then creators pushed back',
+    body: 'A preselected tip felt like pressure on their customers. The default changed to no tip: a smaller lift in exchange for trust.',
+    scaleFrom: 1,
+    scale: 4,
+  },
+  {
+    section: 'Gumroad',
+    type: 'title',
+    heading: 'A default is the product acting on your behalf.',
+    subheading: 'Push too hard and you win the metric and lose the trust.',
+  },
+
+  // ── Extras: not in the arrow-key flow, reachable from the grid (G) ────────
+  {
+    section: 'Extras',
+    extra: true,
+    type: 'prototype',
+    title: 'The complete checkout',
+    src: '/gumroad-prototypes/final.html',
+  },
 ]

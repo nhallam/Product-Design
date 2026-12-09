@@ -16,33 +16,46 @@ export function slideLabel(slide: Slide) {
   }
 }
 
-function VideoSlide({ title, src, active }: { title: string; src: string; active: boolean }) {
+function VideoSlide({ title, sub, src, startTime = 0, active }: { title: string; sub?: string; src: string; startTime?: number; active: boolean }) {
   const ref = useRef<HTMLVideoElement>(null)
-  // Start from the top each time the slide is shown; stop when it is left.
+  // Start from `startTime` each time the slide is shown, and loop back to it;
+  // stop when the slide is left. The controls can still scrub anywhere.
   useEffect(() => {
     const video = ref.current
     if (!video) return
-    if (active) {
-      video.currentTime = 0
+    const restart = () => {
+      video.currentTime = startTime
       video.play().catch(() => {})
-    } else {
-      video.pause()
     }
-  }, [active, src])
+    if (!active) {
+      video.pause()
+      return
+    }
+    if (video.readyState >= 1) restart()
+    else video.addEventListener('loadedmetadata', restart, { once: true })
+    video.addEventListener('ended', restart)
+    return () => {
+      video.removeEventListener('loadedmetadata', restart)
+      video.removeEventListener('ended', restart)
+    }
+  }, [active, src, startTime])
 
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center gap-[3vh] px-[6vw] py-[6vh]">
-      <h2 className="deck-display deck-sub text-[var(--text)]">{title}</h2>
-      <video
-        ref={ref}
-        src={src}
-        controls
-        muted
-        loop
-        playsInline
-        preload="auto"
-        className="max-h-[74vh] max-w-full rounded-[10px] shadow-[0_4px_9px_-1px_rgb(0,0,0,0.10),0_2px_6px_-2px_rgb(0,0,0,0.10)]"
-      />
+    <div className="flex h-full w-full flex-col items-center px-[6vw] pb-[2vh] pt-[4vh]">
+      <h1 className="deck-display deck-bet shrink-0">{title}</h1>
+      {sub && <p className="deck-line mt-[1.2vh] shrink-0 text-[var(--muted2)]">{sub}</p>}
+      {/* The video is always shown whole: it shrinks to fit this area, never cropped. */}
+      <div className="mt-[3vh] flex min-h-0 w-full flex-1 items-center justify-center">
+        <video
+          ref={ref}
+          src={src}
+          controls
+          muted
+          playsInline
+          preload="auto"
+          className="max-h-full max-w-full rounded-[10px] object-contain shadow-[0_4px_9px_-1px_rgb(0,0,0,0.10),0_2px_6px_-2px_rgb(0,0,0,0.10)]"
+        />
+      </div>
     </div>
   )
 }
@@ -53,7 +66,7 @@ export default function SlideContent({ slide, active, videoUrl }: { slide: Slide
     case 'title':
       return (
         <div className="flex h-full w-full flex-col items-center justify-center px-[8vw] text-center">
-          <h1 className="deck-display deck-title">{slide.heading}</h1>
+          <h1 className={`deck-display ${slide.heading.length > 30 ? 'deck-title-long' : 'deck-title'}`}>{slide.heading}</h1>
           {slide.subheading && <p className="deck-sub mt-[4vh] max-w-[26em] text-[var(--muted2)]">{slide.subheading}</p>}
         </div>
       )
@@ -100,7 +113,7 @@ export default function SlideContent({ slide, active, videoUrl }: { slide: Slide
       )
 
     case 'video':
-      return <VideoSlide title={slide.title} src={videoUrl ?? slide.src} active={active} />
+      return <VideoSlide title={slide.title} sub={slide.sub} src={videoUrl ?? slide.src} startTime={slide.startTime} active={active} />
 
     case 'prototype':
       return null
