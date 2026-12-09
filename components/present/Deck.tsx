@@ -177,7 +177,7 @@ export default function Deck({ slides }: { slides: Slide[] }) {
   }, [onKey])
 
   // Preload every asset up front so nothing pops in mid-presentation: videos
-  // are pulled fully into memory and played from there, prototype pages are
+  // are pulled fully into memory and played from there, prototype pages and images are
   // fetched into the browser cache, and the deck's fonts are loaded.
   const [videoUrls, setVideoUrls] = useState<Record<string, string>>({})
   const [loaded, setLoaded] = useState(0)
@@ -187,6 +187,7 @@ export default function Deck({ slides }: { slides: Slide[] }) {
     for (const s of slides) {
       if (s.type === 'video') videos.add(s.src)
       if (s.type === 'prototype') pages.add(s.src)
+      if (s.type === 'images') s.images.forEach((image) => pages.add(image.src))
     }
     return { videos: [...videos], pages: [...pages] }
   }, [slides])
@@ -207,7 +208,7 @@ export default function Deck({ slides }: { slides: Slide[] }) {
         .finally(tick)
     }
     for (const src of assets.pages) {
-      fetch(src).then((r) => r.text()).catch(() => {}).finally(tick)
+      fetch(src).then((r) => r.blob()).catch(() => {}).finally(tick)
     }
     document.fonts.load("900 1em 'AmericanGroteskCondensed'").catch(() => {})
     document.fonts.load("400 1em 'InterLocal'").catch(() => {})
@@ -218,26 +219,6 @@ export default function Deck({ slides }: { slides: Slide[] }) {
   const slide = slides[index]
   const sectionPosition = slides.slice(0, index + 1).filter((s) => s.section === slide.section).length
   const sectionTotal = slides.filter((s) => s.section === slide.section).length
-
-  // Pressure scale. It shows only on slides that set `scale`; on the others it
-  // fades out but keeps its place (the nearest earlier slide's position), so
-  // the marker always slides from where the audience last saw it. A slide
-  // with `scaleFrom` shows that position first, then moves once it has landed.
-  const SCALE_MIN = 1
-  const SCALE_MAX = 6
-  const [scaleMovedFor, setScaleMovedFor] = useState<number | null>(null)
-  useEffect(() => {
-    if (slides[index].scaleFrom === undefined) return
-    const id = window.setTimeout(() => setScaleMovedFor(index), 900)
-    return () => window.clearTimeout(id)
-  }, [index, slides])
-  const scaleShown = slide.scale !== undefined
-  const scaleValue = scaleShown
-    ? slide.scaleFrom !== undefined && scaleMovedFor !== index
-      ? slide.scaleFrom
-      : (slide.scale as number)
-    : slides.slice(0, index).reverse().find((s) => s.scale !== undefined)?.scale ?? SCALE_MIN
-  const scalePercent = ((Math.min(SCALE_MAX, Math.max(SCALE_MIN, scaleValue)) - SCALE_MIN) / (SCALE_MAX - SCALE_MIN)) * 100
 
   const edgeButton =
     'absolute top-1/2 -translate-y-1/2 z-20 flex h-24 w-10 items-center justify-center text-[var(--muted)] opacity-20 hover:opacity-90 focus-visible:opacity-90 transition-opacity cursor-pointer disabled:cursor-default disabled:opacity-0'
@@ -271,25 +252,13 @@ export default function Deck({ slides }: { slides: Slide[] }) {
         <ChevronRight size={22} strokeWidth={1.5} />
       </button>
 
-      {/* Reserved strip: the counter on the left, the pressure scale in the
-          middle. They have separate columns, so they can never overlap. */}
-      <div className="deck-chrome pointer-events-none absolute inset-x-0 bottom-0 z-20 grid h-[var(--deck-strip)] grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)_minmax(0,1fr)] items-center gap-x-[2vw] px-[3vw] text-[var(--muted)]">
+      {/* Reserved strip for the counter; slides end above it. */}
+      <div className="deck-chrome pointer-events-none absolute inset-x-0 bottom-0 z-20 flex h-[var(--deck-strip)] items-center px-[3vw] text-[var(--muted)]">
         <div className="deck-counter flex items-center gap-4 whitespace-nowrap tabular-nums">
           <span>{slide.section} {sectionPosition} / {sectionTotal}</span>
           {timerVisible && timerStart !== null && <span>{formatElapsed(now - timerStart)}</span>}
           {loaded < assetTotal && <span>Loading {loaded} / {assetTotal}</span>}
         </div>
-        <div className={`deck-scale flex items-center gap-[1.2vw] ${scaleShown ? 'opacity-100' : 'opacity-0'}`} aria-hidden={!scaleShown}>
-          <span className="shrink-0 whitespace-nowrap">More pressure</span>
-          <div className="relative h-px flex-1 bg-[var(--faint)]">
-            <span
-              className="deck-scale-marker absolute top-1/2 h-[11px] w-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--text)]"
-              style={{ left: `${scalePercent}%` }}
-            />
-          </div>
-          <span className="shrink-0 whitespace-nowrap">Less pressure</span>
-        </div>
-        <div />
       </div>
 
       {gridOpen && (

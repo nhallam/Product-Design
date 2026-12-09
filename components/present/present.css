@@ -14,7 +14,7 @@
   background: var(--bg);
   color: var(--text);
   /* The strip along the bottom is reserved for the counter and the pressure
-     scale; slides end above it, so nothing ever runs underneath. */
+     counter; slides end above it, so nothing ever runs underneath. */
   --deck-strip: clamp(52px, 6.4vh, 76px);
 }
 
@@ -41,10 +41,6 @@
 .deck-caption  { min-height: clamp(84px, 10.6vh, 128px); padding-block: clamp(14px, 1.8vh, 24px); }
 .deck-bet      { font-size: clamp(40px, 3.9vw, 82px); }
 .deck-line     { font-size: clamp(18px, 1.45vw, 31px); line-height: 1.25; }
-
-/* Pressure scale: a thin line with one marker that slides between positions. */
-.deck-scale        { transition: opacity 300ms ease; }
-.deck-scale-marker { transition: left 700ms cubic-bezier(0.45, 0, 0.25, 1); }
 
 .deck-slide {
   transition: opacity 140ms ease;

@@ -14,17 +14,16 @@
 //                            'fill' leaves a prototype that lays out its own full page
 //   video      { title, src, sub?, startTime? }   startTime is in seconds
 //   numbers    { heading, figures: [{ value, label, source? }] }   two to four figures
+//   images     { heading, sub?, images: [{ src, alt, width, height }] }
+//                one image is shown large; several sit in a row at one height
 //   section    { heading? }                    a divider; shows the section name by default
 //
 // Any slide can also take:
 //
-//   scale      its position on the pressure scale along the bottom, from 1 (most
-//              pressure) to 6 (least). The scale only shows on slides that have one.
-//   scaleFrom  start the marker here and slide it to `scale` once the slide appears.
 //   extra      true keeps the slide out of the arrow-key flow; it is reached from the
 //              grid (G) or its own link. Put extras last, in their own section.
 
-export type Slide = { section: string; scale?: number; scaleFrom?: number; extra?: boolean } & (
+export type Slide = { section: string; extra?: boolean } & (
   | { type: 'title'; heading: string; subheading?: string }
   | { type: 'text'; heading: string; body?: string; bullets?: string[] }
   | {
@@ -38,6 +37,7 @@ export type Slide = { section: string; scale?: number; scaleFrom?: number; extra
     }
   | { type: 'video'; title: string; src: string; sub?: string; startTime?: number }
   | { type: 'numbers'; heading: string; figures: { value: string; label: string; source?: string }[] }
+  | { type: 'images'; heading: string; sub?: string; images: { src: string; alt: string; width: number; height: number }[] }
   | { type: 'section'; heading?: string }
 )
 
@@ -56,6 +56,27 @@ export const slides: Slide[] = [
     body: 'Set by the founder for new designers: bring cafe tipping to online checkout. The UI is the easy part. The real decision is how much pressure to apply, and when.',
   },
 
+  {
+    section: 'Gumroad',
+    type: 'images',
+    heading: 'Precedent and patterns',
+    sub: 'How other products ask for a tip.',
+    images: [
+      { src: '/present/precedent-substack.webp', alt: 'Substack pledge form with yearly, monthly, founding and no pledge options', width: 629, height: 616 },
+      { src: '/present/precedent-square.webp', alt: 'Square terminal tip screen with 15%, 20% and 25% buttons', width: 997, height: 928 },
+      { src: '/present/precedent-courier.webp', alt: 'Courier rating screens that ask for a tip after the star rating', width: 1600, height: 1200 },
+      { src: '/present/precedent-uber.webp', alt: 'Uber trip rating with $1, $3 and $5 tip buttons', width: 548, height: 472 },
+      { src: '/present/precedent-grocery.webp', alt: 'Grocery delivery checkout with a preselected shopper tip', width: 800, height: 1731 },
+    ],
+  },
+  {
+    section: 'Gumroad',
+    type: 'images',
+    heading: 'Sketches',
+    sub: 'Ideas on paper before anything on screen.',
+    images: [{ src: '/present/sketches.webp', alt: 'Notebook page of tipping ideas: sliders, round up, presets, games and a thank-you video', width: 1085, height: 1500 }],
+  },
+
   // The prototypes: competing bets, from most pressure to least.
   {
     section: 'Gumroad',
@@ -64,7 +85,6 @@ export const slides: Slide[] = [
     src: '/gumroad-prototypes/tip.html',
     bet: 'Tipping is a habit',
     line: 'A cafe terminal moment: preselected, with social proof.',
-    scale: 1,
   },
   {
     section: 'Gumroad',
@@ -73,7 +93,6 @@ export const slides: Slide[] = [
     src: '/gumroad-prototypes/slider.html',
     bet: 'Tipping is pricing',
     line: 'Anchor above the base price and let the buyer slide.',
-    scale: 2,
   },
   {
     section: 'Gumroad',
@@ -82,7 +101,6 @@ export const slides: Slide[] = [
     src: '/gumroad-prototypes/checkout.html',
     bet: 'Tipping is a choice of games',
     line: 'Inline and skippable: percentage, custom, round up, or fun.',
-    scale: 3,
   },
   {
     section: 'Gumroad',
@@ -93,7 +111,6 @@ export const slides: Slide[] = [
     line: 'Offered alongside the purchase, not in its way.',
     // Pressing Pay is what reveals the tip panel; open with it already showing.
     startClick: '#go-tip',
-    scale: 4,
   },
   {
     section: 'Gumroad',
@@ -102,7 +119,6 @@ export const slides: Slide[] = [
     src: '/gumroad-prototypes/backcreator.html',
     bet: 'Tipping is patronage',
     line: 'Support the person and their goal, not the product.',
-    scale: 5,
   },
   {
     section: 'Gumroad',
@@ -111,7 +127,6 @@ export const slides: Slide[] = [
     src: '/gumroad-prototypes/thankyou.html',
     bet: 'Tipping is gratitude',
     line: 'Ask after the value is delivered. Easy to decline.',
-    scale: 6,
   },
 
   {
@@ -122,7 +137,6 @@ export const slides: Slide[] = [
     src: '/Gumroad_Tipping1.mp4',
     // The recording opens on the Gumroad homepage; the tip section arrives at 19s.
     startTime: 19,
-    scale: 1,
   },
   {
     section: 'Gumroad',
@@ -145,8 +159,6 @@ export const slides: Slide[] = [
     type: 'text',
     heading: 'Then creators pushed back',
     body: 'A preselected tip felt like pressure on their customers. The default changed to no tip: a smaller lift in exchange for trust.',
-    scaleFrom: 1,
-    scale: 4,
   },
   {
     section: 'Gumroad',

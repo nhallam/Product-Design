@@ -109,6 +109,35 @@ export default function SlideContent({ slide, active, videoUrl }: { slide: Slide
         </div>
       )
 
+    case 'images': {
+      // Images share one row at one height. The row is capped so that height
+      // always fits the slide, whatever the screen shape.
+      const ratios = slide.images.map((image) => image.width / image.height)
+      const total = ratios.reduce((sum, r) => sum + r, 0)
+      return (
+        <div className="flex h-full w-full flex-col items-center px-[4vw] pb-[2vh] pt-[4vh]">
+          <h1 className="deck-display deck-bet shrink-0">{slide.heading}</h1>
+          {slide.sub && <p className="deck-line mt-[1.2vh] shrink-0 text-[var(--muted2)]">{slide.sub}</p>}
+          <div className="mt-[3vh] flex min-h-0 w-full flex-1 items-center justify-center">
+            <div className="flex w-full items-center gap-[1.6vw]" style={{ maxWidth: `calc(${total.toFixed(3)} * 66vh + ${slide.images.length - 1} * 1.6vw)` }}>
+              {slide.images.map((image, i) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  key={image.src}
+                  src={image.src}
+                  alt={image.alt}
+                  width={image.width}
+                  height={image.height}
+                  className="h-auto min-w-0 rounded-[8px] shadow-[0_4px_9px_-1px_rgb(0,0,0,0.10),0_2px_6px_-2px_rgb(0,0,0,0.10)]"
+                  style={{ flex: `${ratios[i] * 10} 1 0%` }}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      )
+    }
+
     case 'video':
       return <VideoSlide title={slide.title} sub={slide.sub} src={videoUrl ?? slide.src} startTime={slide.startTime} active={active} />
 
