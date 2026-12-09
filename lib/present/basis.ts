@@ -10,10 +10,10 @@
 export type Prototype = { group: string; label: string; src: string; startClick?: string }
 
 export const prototypes: Prototype[] = [
-  { group: 'With Payment', label: 'Leave a tip', src: '/gumroad-prototypes/tip.html' },
-  { group: 'With Payment', label: 'Fair-price slider', src: '/gumroad-prototypes/slider.html' },
-  { group: 'With Payment', label: 'Checkout tipping', src: '/gumroad-prototypes/checkout.html' },
-  { group: 'With Payment', label: 'Tip upsell', src: '/gumroad-prototypes/upsell.html', startClick: '#go-tip' },
+  { group: 'During Payment', label: 'Option 1', src: '/gumroad-prototypes/tip.html' },
+  { group: 'During Payment', label: 'Option 2', src: '/gumroad-prototypes/checkout.html' },
+  { group: 'During Payment', label: 'Option 3', src: '/gumroad-prototypes/upsell.html', startClick: '#go-tip' },
+  { group: 'After Payment', label: 'Fair-price slider', src: '/gumroad-prototypes/slider.html' },
   { group: 'After Payment', label: 'Back the creator', src: '/gumroad-prototypes/backcreator.html' },
   { group: 'After Payment', label: 'Thank-you moment', src: '/gumroad-prototypes/thankyou.html' },
   { group: 'Final Version', label: 'Complete checkout', src: '/gumroad-prototypes/final.html' },

@@ -105,7 +105,6 @@ export default function Prototypes({ prototypes }: { prototypes: Prototype[] }) 
               i === index ? 'bg-[var(--surface-hover)] text-[var(--text-strong)]' : 'text-[var(--muted)] hover:text-[var(--text)]'
             }`}
           >
-            <span className="w-[1.5em] shrink-0 tabular-nums opacity-50">{i + 1}</span>
             {p.label}
           </button>,
         ])}
