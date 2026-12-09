@@ -5,6 +5,11 @@ import { useCallback, useEffect, useRef } from 'react'
 interface PrototypeSlideProps {
   src: string
   title: string
+  // Caption bar: the bet in large type, with a one-line description beside it.
+  bet?: string
+  line?: string
+  // A selector clicked once when the prototype loads, to open on a later state.
+  startClick?: string
   fit: 'center' | 'fill'
   active: boolean
   // The deck's key handler, run for key presses that happen inside the prototype.
@@ -13,11 +18,11 @@ interface PrototypeSlideProps {
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 
-// A prototype page from /public, embedded live and full-bleed. Like
+// A prototype page from /public, embedded live under a caption bar. Like
 // PrototypeFrame it relies on the page being same-origin: it reaches into the
 // document to lay it out for a big screen and to listen for the deck's keys,
 // so navigation keeps working after a click has moved focus into the frame.
-export default function PrototypeSlide({ src, title, fit, active, onKey }: PrototypeSlideProps) {
+export default function PrototypeSlide({ src, title, bet, line, startClick, fit, active, onKey }: PrototypeSlideProps) {
   const ref = useRef<HTMLIFrameElement>(null)
   const touched = useRef(false)
   const scrolls = useRef(false)
@@ -64,10 +69,10 @@ export default function PrototypeSlide({ src, title, fit, active, onKey }: Proto
       : tall
         ? clamp(widthFit, 1, 1.25)
         : pageFit > 1
-          ? clamp(Math.min(widthFit, (0.76 * viewH) / contentH), 1, 1.8)
+          ? clamp(Math.min(widthFit, (0.84 * viewH) / contentH), 1, 1.8)
           : pageFit
     lastZoom.current = zoom
-    const headroom = 56 / zoom
+    const headroom = 24 / zoom
     root.style.zoom = String(zoom)
     doc.body.style.marginTop = `${tall ? headroom : Math.max(0, (viewH / zoom - contentH) / 2 - top)}px`
     if (tall) doc.body.style.paddingBottom = `${headroom}px`
@@ -89,6 +94,8 @@ export default function PrototypeSlide({ src, title, fit, active, onKey }: Proto
     doc.head.appendChild(style)
     doc.addEventListener('pointerdown', () => { touched.current = true }, true)
 
+    if (startClick) doc.querySelector<HTMLElement>(startClick)?.click()
+
     if (fit === 'center') {
       layout()
       // If using the prototype makes it grow past the screen (a panel opening,
@@ -107,7 +114,7 @@ export default function PrototypeSlide({ src, title, fit, active, onKey }: Proto
         window.setTimeout(() => { if (!touched.current) layout() }, delay)
       }
     }
-  }, [fit, layout])
+  }, [fit, layout, startClick])
 
   useEffect(() => {
     const iframe = ref.current
@@ -138,19 +145,26 @@ export default function PrototypeSlide({ src, title, fit, active, onKey }: Proto
   }, [fit, layout, onKey, setup])
 
   return (
-    <div className="absolute inset-0">
+    <div className="absolute inset-0 flex flex-col">
+      {/* The caption has its own row, so it never covers or shifts the prototype. */}
+      <div className="deck-caption flex shrink-0 items-center px-[3vw]">
+        {/* One row on a shared baseline. Only the description may wrap, so the
+            bet and the prototype's name always keep their places. */}
+        <div className="flex w-full items-baseline gap-x-[2vw]">
+          <h1 className="deck-display deck-bet shrink-0">{bet ?? title}</h1>
+          {line && <p className="deck-line min-w-0 text-[var(--muted2)]">{line}</p>}
+          {bet && <span className="deck-chrome ml-auto shrink-0 whitespace-nowrap pl-[1vw] text-[var(--muted)]">{title}</span>}
+        </div>
+      </div>
       <iframe
         ref={ref}
         src={src}
         title={title}
         onLoad={setup}
         tabIndex={active ? 0 : -1}
-        className="absolute inset-0 w-full h-full"
+        className="min-h-0 w-full flex-1"
         style={{ border: 0 }}
       />
-      <div className="deck-chrome pointer-events-none absolute left-5 top-5 rounded-full bg-[var(--bg)]/80 px-3.5 py-2 text-[var(--muted2)] backdrop-blur-sm">
-        {title}
-      </div>
     </div>
   )
 }

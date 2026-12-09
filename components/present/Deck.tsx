@@ -80,6 +80,14 @@ export default function Deck({ slides }: { slides: Slide[] }) {
     rootRef.current?.focus()
   }, [count, index, resetSlides])
 
+  // Arrow-key stepping. Slides marked `extra` are left out of the forward flow
+  // (they are reached from the grid or their own link); stepping back from one
+  // returns to the main flow.
+  const lastMain = slides.reduce((last, s, i) => (s.extra ? last : i), 0)
+  const nextIndex = slides.findIndex((s, i) => i > index && !s.extra)
+  const next = useCallback(() => { if (nextIndex !== -1) goTo(nextIndex) }, [goTo, nextIndex])
+  const previous = useCallback(() => goTo(index - 1), [goTo, index])
+
   // Grid of all slides (G)
   const [gridOpen, setGridOpen] = useState(false)
   const [gridSel, setGridSel] = useState(0)
@@ -146,10 +154,10 @@ export default function Deck({ slides }: { slides: Slide[] }) {
       }
 
       switch (e.key) {
-        case 'ArrowRight': case ' ': case 'PageDown': goTo(index + 1); return done()
-        case 'ArrowLeft': case 'PageUp': goTo(index - 1); return done()
+        case 'ArrowRight': case ' ': case 'PageDown': next(); return done()
+        case 'ArrowLeft': case 'PageUp': previous(); return done()
         case 'Home': goTo(0); return done()
-        case 'End': goTo(count - 1); return done()
+        case 'End': goTo(lastMain); return done()
         case 'f': case 'F': toggleFullscreen(); return done()
         case 'g': case 'G': setGridSel(index); setGridOpen(true); releaseFocus(); return done()
         case 't':
@@ -169,7 +177,7 @@ export default function Deck({ slides }: { slides: Slide[] }) {
   }, [onKey])
 
   // Preload every asset up front so nothing pops in mid-presentation: videos
-  // are pulled fully into memory and played from there, prototype pages are
+  // are pulled fully into memory and played from there, prototype pages and images are
   // fetched into the browser cache, and the deck's fonts are loaded.
   const [videoUrls, setVideoUrls] = useState<Record<string, string>>({})
   const [loaded, setLoaded] = useState(0)
@@ -179,6 +187,7 @@ export default function Deck({ slides }: { slides: Slide[] }) {
     for (const s of slides) {
       if (s.type === 'video') videos.add(s.src)
       if (s.type === 'prototype') pages.add(s.src)
+      if (s.type === 'images') s.images.forEach((image) => pages.add(image.src))
     }
     return { videos: [...videos], pages: [...pages] }
   }, [slides])
@@ -199,7 +208,7 @@ export default function Deck({ slides }: { slides: Slide[] }) {
         .finally(tick)
     }
     for (const src of assets.pages) {
-      fetch(src).then((r) => r.text()).catch(() => {}).finally(tick)
+      fetch(src).then((r) => r.blob()).catch(() => {}).finally(tick)
     }
     document.fonts.load("900 1em 'AmericanGroteskCondensed'").catch(() => {})
     document.fonts.load("400 1em 'InterLocal'").catch(() => {})
@@ -223,12 +232,12 @@ export default function Deck({ slides }: { slides: Slide[] }) {
         return (
           <div
             key={`${i}-${epochs[i] ?? 0}`}
-            className={`deck-slide absolute inset-0 ${active ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+            className={`deck-slide absolute inset-x-0 top-0 bottom-[var(--deck-strip)] ${active ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
             aria-hidden={!active}
             inert={!active}
           >
             {s.type === 'prototype' ? (
-              <PrototypeSlide src={s.src} title={s.title} fit={s.fit ?? 'center'} active={active} onKey={onKey} />
+              <PrototypeSlide src={s.src} title={s.title} bet={s.bet} line={s.line} startClick={s.startClick} fit={s.fit ?? 'center'} active={active} onKey={onKey} />
             ) : (
               <SlideContent slide={s} active={active} videoUrl={s.type === 'video' ? videoUrls[s.src] : undefined} />
             )}
@@ -236,23 +245,32 @@ export default function Deck({ slides }: { slides: Slide[] }) {
         )
       })}
 
-      <button type="button" aria-label="Previous slide" disabled={index === 0} onClick={() => goTo(index - 1)} className={`${edgeButton} left-0`}>
+      <button type="button" aria-label="Previous slide" disabled={index === 0} onClick={previous} className={`${edgeButton} left-0`}>
         <ChevronLeft size={22} strokeWidth={1.5} />
       </button>
-      <button type="button" aria-label="Next slide" disabled={index === count - 1} onClick={() => goTo(index + 1)} className={`${edgeButton} right-0`}>
+      <button type="button" aria-label="Next slide" disabled={nextIndex === -1} onClick={next} className={`${edgeButton} right-0`}>
         <ChevronRight size={22} strokeWidth={1.5} />
       </button>
 
-      <div className="deck-chrome pointer-events-none absolute bottom-5 left-5 z-20 flex items-center gap-4 rounded-full bg-[var(--bg)]/80 px-3.5 py-2 text-[var(--muted)] backdrop-blur-sm tabular-nums">
-        <span>{slide.section} {sectionPosition} / {sectionTotal}</span>
-        {timerVisible && timerStart !== null && <span>{formatElapsed(now - timerStart)}</span>}
-        {loaded < assetTotal && <span>Loading {loaded} / {assetTotal}</span>}
+      {/* Reserved strip for the counter; slides end above it. */}
+      <div className="deck-chrome pointer-events-none absolute inset-x-0 bottom-0 z-20 flex h-[var(--deck-strip)] items-center px-[3vw] text-[var(--muted)]">
+        <div className="deck-counter flex items-center gap-4 whitespace-nowrap tabular-nums">
+          <span>{slide.section} {sectionPosition} / {sectionTotal}</span>
+          {timerVisible && timerStart !== null && <span>{formatElapsed(now - timerStart)}</span>}
+          {loaded < assetTotal && <span>Loading {loaded} / {assetTotal}</span>}
+        </div>
       </div>
 
       {gridOpen && (
         <div className="absolute inset-0 z-30 overflow-y-auto bg-[var(--bg)]/95 px-[6vw] py-[6vh] backdrop-blur-sm">
           <div className="grid gap-x-10 gap-y-1" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))' }}>
-            {slides.map((s, i) => (
+            {slides.map((s, i) => [
+              // A heading starts each section once the deck has more than one.
+              (i === 0 || slides[i - 1].section !== s.section) && slides.some((other) => other.section !== slides[0].section) && (
+                <div key={`section-${i}`} className={`deck-chrome col-span-full px-3 pb-2 uppercase tracking-[0.08em] text-[var(--muted)] ${i === 0 ? '' : 'pt-[4vh]'}`}>
+                  {s.section}
+                </div>
+              ),
               <button
                 key={i}
                 type="button"
@@ -265,12 +283,9 @@ export default function Deck({ slides }: { slides: Slide[] }) {
               >
                 <span className="deck-chrome w-8 shrink-0 tabular-nums text-[var(--muted)]">{i + 1}</span>
                 <span className="min-w-0 truncate">{slideLabel(s)}</span>
-                {(i === 0 || slides[i - 1].section !== s.section) && (
-                  <span className="deck-chrome ml-auto shrink-0 text-[var(--faint)]">{s.section}</span>
-                )}
                 {i === index && <span className="deck-chrome shrink-0 text-[var(--muted)]">now</span>}
-              </button>
-            ))}
+              </button>,
+            ])}
           </div>
         </div>
       )}
