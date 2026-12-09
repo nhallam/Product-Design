@@ -142,8 +142,8 @@
   .tipbtn .s{ font-size:12px; font-weight:400; color:var(--muted); }
   .tipbtn:hover{ transform:translate(-3px,-3px); box-shadow:5px 5px 0 var(--ink); }
   .tipbtn:active{ transform:translate(0,0); box-shadow:none; transition-duration:.04s; }
-  .tipbtn.on{ background:var(--selstrong); box-shadow:var(--shadow-sm) var(--ink); }
-  .tipbtn.on .s{ color:var(--ink); }
+  .tipbtn.on{ background:var(--pink); color:#000; box-shadow:var(--shadow-sm) var(--ink); }
+  .tipbtn.on .s{ color:rgba(0,0,0,.7); }
   .customwrap{ display:grid; grid-template-rows:0fr; opacity:0; transition:grid-template-rows .26s var(--ease-out), opacity .26s var(--ease-out); }
   .customwrap.open{ grid-template-rows:1fr; opacity:1; margin-top:4px; }
   .customwrap .inner{ overflow:hidden; }
@@ -296,8 +296,8 @@
           <div class="grp tip" id="tip">
             <div class="tiphead"><span class="lbl">Leave a tip?</span><button class="rm" type="button" id="rmtip">Remove tip</button></div>
             <div class="tips" id="tips">
-              <button class="tipbtn" type="button" data-p="20"><span>20%</span><span class="s" data-sub="20">US$14.86</span></button>
-              <button class="tipbtn on" type="button" data-p="25"><span>25%</span><span class="s" data-sub="25">US$18.58</span></button>
+              <button class="tipbtn on" type="button" data-p="20"><span>20%</span><span class="s" data-sub="20">US$14.86</span></button>
+              <button class="tipbtn" type="button" data-p="25"><span>25%</span><span class="s" data-sub="25">US$18.58</span></button>
               <button class="tipbtn" type="button" data-p="30"><span>30%</span><span class="s" data-sub="30">US$22.30</span></button>
               <button class="tipbtn" type="button" data-p="custom"><span>Custom</span></button>
             </div>
@@ -320,7 +320,7 @@
   var money=function(n){return "US$"+(Math.round(n*100)/100).toFixed(2);};
   var floor2=function(n){return Math.floor(n*100)/100;};
   var SHIP=4.69;
-  var tipPct=25, tipCustom=0, tipMode="pct";  // pct | custom | none
+  var tipPct=20, tipCustom=0, tipMode="pct";  // pct | custom | none
 
   function subtotal(){ var s=0; document.querySelectorAll(".item").forEach(function(it){ if(!it.classList.contains("gone")) s+=parseFloat(it.getAttribute("data-price")); }); return s; }
   function shipping(){ return subtotal()>0 ? SHIP : 0; }
