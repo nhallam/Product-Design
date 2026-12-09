@@ -25,12 +25,7 @@ export type Slide = { section: string } & (
 
 export const slides: Slide[] = [
   // ── Gumroad ──────────────────────────────────────────────────────────────
-  {
-    section: 'Gumroad',
-    type: 'title',
-    heading: 'Tipping on Gumroad',
-    subheading: 'Does a cafe habit carry over to online checkout?',
-  },
+  { section: 'Gumroad', type: 'title', heading: 'Tipping on Gumroad' },
   {
     section: 'Gumroad',
     type: 'text',
