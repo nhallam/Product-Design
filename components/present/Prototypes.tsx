@@ -88,23 +88,27 @@ export default function Prototypes({ prototypes }: { prototypes: Prototype[] }) 
   const current = prototypes[index]
 
   return (
-    <div className="deck fixed inset-0 z-50 flex flex-col overflow-hidden">
-      <nav aria-label="Prototypes" className="deck-tabs flex shrink-0 items-stretch gap-[0.4vw] overflow-x-auto border-b border-[var(--border)] px-[1.5vw]">
-        {prototypes.map((p, i) => (
+    <div className="deck fixed inset-0 z-50 flex overflow-hidden">
+      <nav aria-label="Prototypes" className="deck-tabs flex shrink-0 flex-col gap-[0.4vh] overflow-y-auto border-r border-[var(--border)] px-[0.8vw] py-[2.4vh]">
+        {prototypes.map((p, i) => [
+          (i === 0 || prototypes[i - 1].group !== p.group) && (
+            <div key={`group-${i}`} className={`deck-group px-[0.9vw] uppercase tracking-[0.08em] text-[var(--muted)] ${i === 0 ? '' : 'mt-[2.6vh]'}`}>
+              {p.group}
+            </div>
+          ),
           <button
             key={p.src}
             type="button"
             aria-current={i === index ? 'page' : undefined}
             onClick={(e) => { open(i); e.currentTarget.blur() }}
-            className={`deck-tab relative shrink-0 cursor-pointer whitespace-nowrap px-[1vw] transition-colors ${
-              i === index ? 'text-[var(--text-strong)]' : 'text-[var(--muted)] hover:text-[var(--text)]'
+            className={`deck-tab flex shrink-0 cursor-pointer items-baseline whitespace-nowrap rounded-md px-[0.9vw] text-left transition-colors ${
+              i === index ? 'bg-[var(--surface-hover)] text-[var(--text-strong)]' : 'text-[var(--muted)] hover:text-[var(--text)]'
             }`}
           >
-            <span className="mr-[0.6em] tabular-nums opacity-50">{i + 1}</span>
+            <span className="w-[1.5em] shrink-0 tabular-nums opacity-50">{i + 1}</span>
             {p.label}
-            {i === index && <span aria-hidden className="absolute inset-x-[1vw] bottom-0 h-[2px] bg-[var(--text-strong)]" />}
-          </button>
-        ))}
+          </button>,
+        ])}
       </nav>
       <div className="relative min-h-0 flex-1">
         <PrototypeSlide
